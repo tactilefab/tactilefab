@@ -20,19 +20,28 @@ const TABLE_URL = "vendor/liblouis/tables/";
  * (15–40 mm, single characters 40–70 mm). Dot height (Z) never appears in the
  * 2D output but governs milling depth/sphere choice: SS-ISO 17049 0.3–0.7 mm,
  * ADA 0.64–0.94 mm. Hint/note/label strings are in i18n.js per language.
+ * MTM states no tolerance for its figures; the 10 % in checkRanges is our own.
  */
 const STANDARDS = {
   sv: {
-    labelKey: "stdLabelSv", hintsKey: "hintsSv", noteKey: "stdNoteSv",
-    values: { dotDia: 1.0, dotCC: 2.5, cellCC: 6.0, lineCC: 10.0, capHeight: 25, gap: 10 },
+    labelKey: "stdLabelSv", hintsKey: "hintsSv", noteKey: "stdNoteSv", strokeKey: "strokeSv",
+    values: { dotDia: 1.0, dotCC: 2.5, cellCC: 6.0, lineCC: 10.0, capHeight: 25, letterSpacing: 0, gap: 10 },
     ranges: { dotDia: [1.0, 1.7], capHeight: [15, 40] },
+    typical: { dotCC: 2.5, cellCC: 6.0, lineCC: 10.0 },
   },
   ada: {
-    labelKey: "stdLabelAda", hintsKey: "hintsAda", noteKey: "stdNoteAda",
-    values: { dotDia: 1.5, dotCC: 2.34, cellCC: 6.2, lineCC: 10.1, capHeight: 25, gap: 10 },
+    labelKey: "stdLabelAda", hintsKey: "hintsAda", noteKey: "stdNoteAda", strokeKey: "strokeAda",
+    values: { dotDia: 1.5, dotCC: 2.34, cellCC: 6.2, lineCC: 10.1, capHeight: 25, letterSpacing: 3.2, gap: 10 },
     ranges: { dotDia: [1.5, 1.6], dotCC: [2.29, 2.54], cellCC: [6.12, 7.62],
               lineCC: [10.03, 10.16], capHeight: [15.9, 50.8], gap: [9.5, Infinity] },
+    typical: {},
   },
+};
+
+// Translation and standard a visitor starts with, per UI language
+const LANG_DEFAULTS = {
+  sv: { table: "sv", standard: "sv" },
+  en: { table: "en-g2", standard: "ada" },
 };
 
 // Braille dot number -> (column, row) within the cell
@@ -59,6 +68,19 @@ function fontCapUnits(font) {
   const g = font.charToGlyph("H");
   g.getPath(0, 0, font.unitsPerEm);
   return g.yMax || Math.round(font.unitsPerEm * 0.7);
+}
+
+// Stroke width of the uppercase I in font units, measured at half cap height
+function fontStrokeUnits(font) {
+  const y = -fontCapUnits(font) / 2;
+  const xs = [];
+  for (const c of flattenPath(font.charToGlyph("I").getPath(0, 0, font.unitsPerEm).commands)) {
+    c.forEach(([x1, y1], i) => {
+      const [x2, y2] = c[(i + 1) % c.length];
+      if ((y1 - y) * (y2 - y) < 0) xs.push(x1 + (y - y1) * (x2 - x1) / (y2 - y1));
+    });
+  }
+  return Math.max(...xs) - Math.min(...xs);
 }
 
 /* ---------- Translation and dot geometry ---------- */
@@ -114,12 +136,42 @@ function checkRanges(p) {
   const std = STANDARDS[p.standard];
   const warnings = [];
   for (const [key, [min, max]] of Object.entries(std.ranges)) {
-    if (p[key] === undefined) continue;
     if (p[key] < min - 1e-9 || p[key] > max + 1e-9) {
-      warnings.push(t("warnRange", key, p[key], min, max === Infinity ? "∞" : max, t(std.labelKey)));
+      warnings.push(t("warnRange", t(key + "Label"), p[key], min, max === Infinity ? "∞" : max, t(std.labelKey)));
+    }
+  }
+  for (const [key, typ] of Object.entries(std.typical)) {
+    if (Math.abs(p[key] - typ) > typ * 0.1 + 1e-9) {
+      warnings.push(t("warnTypical", t(key + "Label"), p[key], typ));
     }
   }
   return warnings;
+}
+
+// Values nothing can be drawn from (zero, negative)
+function checkValues(p, nLines) {
+  const positive = ["dotDia", "dotCC", "cellCC", "drillDia"];
+  const notNegative = ["pad", "cornerR"];
+  if (nLines > 1) positive.push("lineCC");
+  if (p.showText) { positive.push("capHeight"); notNegative.push("gap", "letterSpacing"); }
+  if (p.sizemode === "fixed") positive.push("plateW", "plateH");
+  if (p.holes !== "0") positive.push("holeDia", "holeEdge");
+  const label = (k) => t(k === "plateW" || k === "plateH" ? "plateWHLabel" : k + "Label");
+  return [...new Set([
+    ...positive.filter((k) => p[k] <= 0).map((k) => t("errNotPositive", label(k))),
+    ...notNegative.filter((k) => p[k] < 0).map((k) => t("errNegative", label(k))),
+  ])];
+}
+
+// Spacing where neighbouring dots, cells or lines can no longer be told apart
+function checkSpacing(p, nLines) {
+  const errors = [];
+  const dia = Math.max(p.dotDia, p.drillDia);
+  const minCell = +(2 * p.dotCC).toFixed(2), minLine = +(3 * p.dotCC).toFixed(2);
+  if (dia >= p.dotCC) errors.push(t("errDotsMerge", p.dotCC, dia));
+  if (p.cellCC <= minCell) errors.push(t("errCellsMerge", p.cellCC, minCell));
+  if (nLines > 1 && p.lineCC <= minLine) errors.push(t("errRowsMerge", p.lineCC, minLine));
+  return errors;
 }
 
 /* ---------- Layout & SVG ---------- */
@@ -134,57 +186,73 @@ function brailleLineWidth(nCells, p) {
 function flattenPath(cmds, seg = 12) {
   const contours = [];
   let cur = null, px = 0, py = 0;
+  // The font repeats points, and a contour closes itself. Points this close would
+  // round to the same DXF coordinate and become zero-length cuts.
+  const same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.002;
+  const add = (pt) => { if (!same(pt, cur[cur.length - 1])) cur.push(pt); };
+  const finish = () => {
+    if (!cur) return;
+    while (cur.length > 1 && same(cur[0], cur[cur.length - 1])) cur.pop();
+    if (cur.length > 2) contours.push(cur);
+    cur = null;
+  };
   for (const c of cmds) {
     if (c.type === "M") {
-      if (cur && cur.length > 1) contours.push(cur);
+      finish();
       cur = [[c.x, c.y]]; px = c.x; py = c.y;
     } else if (c.type === "L") {
-      cur.push([c.x, c.y]); px = c.x; py = c.y;
+      add([c.x, c.y]); px = c.x; py = c.y;
     } else if (c.type === "Q") {
       for (let i = 1; i <= seg; i++) {
         const t = i / seg, m = 1 - t;
-        cur.push([m*m*px + 2*m*t*c.x1 + t*t*c.x, m*m*py + 2*m*t*c.y1 + t*t*c.y]);
+        add([m*m*px + 2*m*t*c.x1 + t*t*c.x, m*m*py + 2*m*t*c.y1 + t*t*c.y]);
       }
       px = c.x; py = c.y;
     } else if (c.type === "C") {
       for (let i = 1; i <= seg; i++) {
         const t = i / seg, m = 1 - t;
-        cur.push([m*m*m*px + 3*m*m*t*c.x1 + 3*m*t*t*c.x2 + t*t*t*c.x,
-                  m*m*m*py + 3*m*m*t*c.y1 + 3*m*t*t*c.y2 + t*t*t*c.y]);
+        add([m*m*m*px + 3*m*m*t*c.x1 + 3*m*t*t*c.x2 + t*t*t*c.x,
+             m*m*m*py + 3*m*m*t*c.y1 + 3*m*t*t*c.y2 + t*t*t*c.y]);
       }
       px = c.x; py = c.y;
     } else if (c.type === "Z") {
-      if (cur && cur.length > 1) contours.push(cur);
-      cur = null;
+      finish();
     }
   }
-  if (cur && cur.length > 1) contours.push(cur);
+  finish();
   return contours;
 }
 
-// Smallest horizontal ink gap between adjacent glyphs (word spaces excluded,
-// per ADA 703.2.7). Approximation via glyph bounding boxes, kerning ignored.
-function minGlyphGap(font, text, emMm, lsEm) {
+// Horizontal ink gaps between adjacent glyphs in mm (word spaces excluded, per
+// ADA 703.2.7). Approximation via glyph bounding boxes, kerning ignored.
+function glyphGaps(font, text, emMm, letterSpacing) {
   const scale = emMm / font.unitsPerEm;
   const glyphs = font.stringToGlyphs(text);
-  let x = 0, prevRight = null, minGap = Infinity;
+  const gaps = [];
+  let x = 0, prevRight = null;
   for (const g of glyphs) {
     const bb = g.getBoundingBox();
     if (bb && bb.x2 > bb.x1) {
       const left = x + bb.x1 * scale, right = x + bb.x2 * scale;
-      if (prevRight !== null) minGap = Math.min(minGap, left - prevRight);
+      if (prevRight !== null) gaps.push(left - prevRight);
       prevRight = right;
     } else {
       prevRight = null; // space: gap over word spaces is not measured
     }
-    x += (g.advanceWidth || 0) * scale + lsEm * emMm;
+    x += (g.advanceWidth || 0) * scale + letterSpacing;
   }
-  return minGap;
+  return gaps;
+}
+
+function messagesHtml(errors, warnings) {
+  const block = (cls, icon, msgs) => msgs.length
+    ? `<p class="${cls}">${icon} ${msgs.map(escapeHtml).join(`<br>${icon} `)}</p>` : "";
+  return block("err", "⛔", errors) + block("warn", "⚠", warnings);
 }
 
 function render() {
   const p = readParams();
-  const rawLines = $("signtext").value.split("\n").map((s) => s.trim()).filter(Boolean);
+  const rawLines = $("signtext").value.split("\n").map((s) => s.replace(/\s/g, " ").trim()).filter(Boolean);
   const readback = $("readback");
   const preview = $("preview");
   $("brlwrap").style.display = p.tableKey === "paste" ? "" : "none";
@@ -194,9 +262,19 @@ function render() {
     lastExport = null; setExportEnabled(false); return;
   }
 
-  const warnings = checkRanges(p); // advisory – never blocks
-  const errors = [];               // blocks export
+  const invalid = checkValues(p, rawLines.length);
+  if (invalid.length) {
+    preview.innerHTML = ""; readback.innerHTML = messagesHtml(invalid, []);
+    $("overriderow").style.display = "none";
+    lastExport = null; setExportEnabled(false);
+    window.__taktil = { params: p, lines: [], errors: invalid, warnings: [], blocked: true };
+    return;
+  }
+
+  const warnings = checkRanges(p);                  // advisory – never blocks
+  const errors = checkSpacing(p, rawLines.length);  // blocks export
   const lines = [];
+  const font = p.bold ? FONTS.bold : FONTS.regular;
 
   if (p.tableKey === "paste") {
     // Verified braille pasted by the user: one braille line per text line
@@ -229,44 +307,70 @@ function render() {
     }
   }
 
+  if (p.standard === "ada" && (p.tableKey === "sv" || p.tableKey === "en-g1")) {
+    warnings.push(t("warnGrade"));
+  }
+  if (p.showText) {
+    for (const line of lines) {
+      const missing = [...new Set([...line.display].filter((ch) => font.charToGlyphIndex(ch) === 0))];
+      if (missing.length) errors.push(t("errRow", line.raw, t("errNoGlyph", missing.join(" "))));
+    }
+  }
+
   // --- build the SVG in mm coordinates ---
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg");
-  const font = p.bold ? FONTS.bold : FONTS.regular;
   // Em size in mm chosen so the cap height is exactly p.capHeight
   const emMm = p.capHeight * font.unitsPerEm / fontCapUnits(font);
-  const textLineGap = p.capHeight * 0.5;
   // Letter spacing in em units for opentype.js; kerning off when tracking is added
   const lsEm = p.letterSpacing > 0 ? p.letterSpacing / emMm : 0;
   const textOpts = { kerning: lsEm === 0, letterSpacing: lsEm };
 
-  // Text widths straight from font metrics
+  // Text widths straight from font metrics, minus the tracking after the last letter
   const textWidths = lines.map((line) =>
-    p.showText ? font.getAdvanceWidth(line.display, emMm, textOpts) : 0);
+    p.showText ? font.getAdvanceWidth(line.display, emMm, textOpts) - p.letterSpacing : 0);
 
-  // ADA 703.2.7: min 3.2 mm between the closest points of adjacent characters
+  // Ink above cap height (Å, É) and below the baseline (comma, brackets) per line, in mm
+  const ink = lines.map((line) => {
+    if (!p.showText) return { above: 0, below: 0 };
+    const bb = font.getPath(line.display, 0, 0, emMm, textOpts).getBoundingBox();
+    return { above: Math.max(0, -bb.y1 - p.capHeight), below: Math.max(0, bb.y2) };
+  });
+  // Round letters always overshoot slightly; only accents and descenders need extra room
+  const extraRoom = (v) => (v > p.capHeight * 0.04 ? v : 0);
+  const topExtra = extraRoom(ink[0].above);
+  const bottomExtra = extraRoom(ink[ink.length - 1].below);
+  const rowGaps = lines.slice(1).map((_, i) =>
+    Math.max(p.capHeight * 0.5, ink[i].below + ink[i + 1].above + p.capHeight * 0.1));
+
+  // ADA 703.2.6–7: stroke max 15 % of cap height, 3.2 mm to 4 strokes between characters
+  const stroke = emMm * fontStrokeUnits(font) / font.unitsPerEm;
+  const strokePct = stroke / p.capHeight * 100;
   if (p.showText && p.standard === "ada") {
-    let worst = Infinity;
-    for (const line of lines) worst = Math.min(worst, minGlyphGap(font, line.display, emMm, lsEm));
-    if (worst < 3.2) warnings.push(t("warnCharGap", worst.toFixed(1)));
+    const gaps = lines.flatMap((line) => glyphGaps(font, line.display, emMm, p.letterSpacing));
+    const smallest = Math.min(...gaps), largest = Math.max(...gaps);
+    if (smallest < 3.2 - 1e-6) warnings.push(t("warnCharGap", smallest.toFixed(1)));
+    if (largest > 4 * stroke + 1e-6) warnings.push(t("warnCharGapMax", largest.toFixed(1), (4 * stroke).toFixed(1)));
+    if (strokePct > 15) warnings.push(t("warnStroke", strokePct.toFixed(1)));
   }
 
   const brailleWidths = lines.map((l) => brailleLineWidth(l.dots.count, p));
   const contentW = Math.max(...textWidths, ...brailleWidths, 10);
   const textBlockH = p.showText
-    ? lines.length * p.capHeight + (lines.length - 1) * textLineGap
+    ? topExtra + lines.length * p.capHeight + rowGaps.reduce((a, b) => a + b, 0) + bottomExtra
     : 0;
   const brailleCellH = 2 * p.dotCC + p.dotDia;
   const brailleBlockH = (lines.length - 1) * p.lineCC + brailleCellH;
   const contentH = textBlockH + (p.showText ? p.gap : 0) + brailleBlockH;
 
   // Plate size: auto (grow with content) or fixed (as ordered)
-  let W, H, contentTop;
+  let W, H, contentTop, fits = true;
   if (p.sizemode === "fixed") {
     W = p.plateW; H = p.plateH;
     const needW = contentW + 2 * p.pad;
     const needH = contentH + 2 * p.pad;
     if (needW > W + 1e-9 || needH > H + 1e-9) {
+      fits = false;
       errors.push(t("errNoFit", Math.ceil(needW), Math.ceil(needH), W, H));
     }
     contentTop = Math.max((H - contentH) / 2, p.pad); // vertically centered
@@ -295,6 +399,7 @@ function render() {
   let y = contentTop;
   const textContours = []; // flattened glyph outlines for the DXF, in mm
   if (p.showText) {
+    y += topExtra;
     lines.forEach((line, i) => {
       // Vector outlines via opentype.js – baseline sits p.capHeight below the row top
       const glyphPath = font.getPath(line.display, xFor(textWidths[i]), y + p.capHeight, emMm, textOpts);
@@ -304,9 +409,9 @@ function render() {
       el.setAttribute("class", "tactiletext");
       svg.appendChild(el);
       textContours.push(...flattenPath(glyphPath.commands));
-      y += p.capHeight + (i < lines.length - 1 ? textLineGap : 0);
+      y += p.capHeight + (rowGaps[i] || 0);
     });
-    y += p.gap;
+    y += bottomExtra + p.gap;
   }
 
   // Braille: y is now the top of the braille block
@@ -364,6 +469,14 @@ function render() {
     }
   }
 
+  // Last check on the exported geometry itself: everything must be on the plate
+  const outside = (x, y, r) => x - r < -1e-6 || y - r < -1e-6 || x + r > W + 1e-6 || y + r > H + 1e-6;
+  if (fits && (textContours.some((c) => c.some(([x, y]) => outside(x, y, 0))) ||
+               dotCenters.some((d) => outside(d.x, d.y, dotR)))) {
+    errors.push(t("errOutside"));
+  }
+  if (holes.some((h) => outside(h.x, h.y, p.holeDia / 2))) errors.push(t("errHoleOutside"));
+
   preview.innerHTML = "";
   preview.appendChild(svg);
 
@@ -374,16 +487,14 @@ function render() {
       <td class="braille">${escapeHtml(l.brl)}</td>
       <td class="dim">${t("cellsWidth", l.dots.count, brailleLineWidth(l.dots.count, p).toFixed(1))}</td>
     </tr>`).join("");
-  const errHtml = errors.length
-    ? `<p class="err">⛔ ${errors.map(escapeHtml).join("<br>⛔ ")}</p>` : "";
-  const warnHtml = warnings.length
-    ? `<p class="warn">⚠ ${warnings.map(escapeHtml).join("<br>⚠ ")}</p>` : "";
+  const strokeInfo = p.showText
+    ? "<br>" + t(STANDARDS[p.standard].strokeKey, stroke.toFixed(1), strokePct.toFixed(1)) : "";
   readback.innerHTML = `
     <table>
       <tr><th>${t("thText")}</th><th>${t("thBraille")}</th><th></th></tr>${rows}
     </table>
-    <p class="dim">${t("signSummary", W.toFixed(1), H.toFixed(1), dotCenters.length)}</p>
-    ${errHtml}${warnHtml}`;
+    <p class="dim">${t("signSummary", W.toFixed(1), H.toFixed(1), dotCenters.length)}${strokeInfo}</p>
+    ${messagesHtml(errors, warnings)}`;
 
   // --- export gate: errors block unless the user explicitly overrides ---
   $("overriderow").style.display = errors.length ? "" : "none";
@@ -407,6 +518,9 @@ function makeDxf(dotCenters, W, H, drillR, cornerR, holes, holeR, textContours) 
   const line = (x1, y1, x2, y2) => push("0", "LINE", "8", "PLATE",
     "10", x1.toFixed(3), "20", y1.toFixed(3), "30", "0",
     "11", x2.toFixed(3), "21", y2.toFixed(3), "31", "0");
+  // Units: millimeters. Adobe Illustrator opens a DXF without a header as plain text.
+  push("0", "SECTION", "2", "HEADER", "9", "$ACADVER", "1", "AC1009",
+    "9", "$INSUNITS", "70", "4", "9", "$MEASUREMENT", "70", "1", "0", "ENDSEC");
   push("0", "SECTION", "2", "ENTITIES");
   // Plate contour in DXF coordinates (y up). With corner radius: 4 lines + 4 arcs.
   const r = Math.max(0, Math.min(cornerR, Math.min(W, H) / 2));
@@ -434,12 +548,12 @@ function makeDxf(dotCenters, W, H, drillR, cornerR, holes, holeR, textContours) 
   }
   // Tactile text as closed polylines on layer TEXT (glyph outlines, flattened)
   for (const contour of textContours || []) {
-    push("0", "POLYLINE", "8", "TEXT", "66", "1", "70", "1");
+    push("0", "POLYLINE", "8", "TEXT", "66", "1", "10", "0", "20", "0", "30", "0", "70", "1");
     for (const [x, yy] of contour) {
       push("0", "VERTEX", "8", "TEXT",
         "10", x.toFixed(3), "20", (H - yy).toFixed(3), "30", "0");
     }
-    push("0", "SEQEND");
+    push("0", "SEQEND", "8", "TEXT");
   }
   push("0", "ENDSEC", "0", "EOF");
   return L.join("\n") + "\n";
@@ -477,9 +591,24 @@ function download(name, text, mime) {
 
 /* ---------- Init ---------- */
 
+function applyStandard() {
+  for (const [k, v] of Object.entries(STANDARDS[$("standard").value].values)) $(k).value = v;
+}
+
+// Translation, standard and measurements follow the UI language until the user
+// has chosen any of them
+let profileTouched = false;
+function applyLangDefaults() {
+  if (profileTouched) return;
+  $("table").value = LANG_DEFAULTS[LANG].table;
+  $("standard").value = LANG_DEFAULTS[LANG].standard;
+  applyStandard();
+}
+
 async function init() {
   applyStaticStrings();
   document.documentElement.lang = LANG;
+  applyLangDefaults();
   try {
     statusEl.textContent = t("statusLoading");
     const [ll, fontReg, fontBold] = await Promise.all([
@@ -504,14 +633,18 @@ async function init() {
                     "letterSpacing","align"]) {
     $(id).addEventListener("input", rerender);
   }
+  for (const id of ["table", "standard", ...Object.keys(STANDARDS.sv.values)]) {
+    $(id).addEventListener("input", () => { profileTouched = true; });
+  }
   $("standard").addEventListener("input", () => { updateHints(); rerender(); });
   $("applystd").addEventListener("click", () => {
-    const std = STANDARDS[$("standard").value];
-    for (const [k, v] of Object.entries(std.values)) if ($(k)) $(k).value = v;
+    profileTouched = true;
+    applyStandard();
     rerender();
   });
   $("lang").addEventListener("input", () => {
     setLang($("lang").value);
+    applyLangDefaults();
     statusEl.textContent = LL ? t("statusReady", LL.version(), LL.tablesLoaded) : t("statusLoading");
     updateHints();
     rerender();

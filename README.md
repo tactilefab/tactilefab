@@ -22,23 +22,29 @@ is still ahead. Don't treat output as standards-certified until then.
   braille** from your own translator (any language, no table dependency).
 - **Dimensional standards as presets:** Swedish (MTM / SS-ISO 17049) and
   ADA 703.3, with sourced ranges and warnings when a value falls outside the
-  selected standard.
+  selected standard. The English UI starts with UEB grade 2 and ADA, the Swedish
+  UI with Swedish braille and Swedish measurements.
 - **Tactile text as vector outlines** at exact cap height (measured from font
   metrics, not approximated), set in Atkinson Hyperlegible (Braille Institute
   of America, OFL) in regular or bold.
 - **Plate size the way orders work:** auto (grow with content) or fixed
   (e.g. 100 × 50 mm) — if the content doesn't fit, export is blocked with a
-  message stating what it needs. Corner radius and mounting holes (2 or 4,
-  custom diameter/edge distance) are included in both formats.
+  message stating what it needs. Accents (Å, Ö, É) and descenders (comma,
+  brackets) are measured from the actual outlines and get their own room. Corner
+  radius and mounting holes (2 or 4, custom diameter/edge distance) are included
+  in both formats.
 - **Export:** millimeter-true SVG (whole sign incl. text outlines) and minimal
-  DXF R12 (layer BRAILLE = drill circles, PLATE = contour incl. corner arcs,
-  MOUNT = mounting holes, TEXT = tactile text outlines as closed polylines).
-- **Letter spacing with ADA check:** adjustable extra spacing; in ADA mode the
-  smallest gap between adjacent tactile characters is checked against the
-  3.2 mm minimum of ADA 703.2.7.
-- **Export gate:** known errors (8-dot cells, non-braille characters,
-  missing/mismatched lines, failed translation) block export until fixed — or
-  until the user explicitly checks "export despite errors".
+  DXF R12 in millimeters (layer BRAILLE = drill circles, PLATE = contour incl.
+  corner arcs, MOUNT = mounting holes, TEXT = tactile text outlines as closed
+  polylines).
+- **ADA checks on the raised text:** the gap between adjacent characters
+  (703.2.7), the stroke width (703.2.6) and contracted braille (703.3) give a
+  warning when they deviate.
+- **Export gate:** known errors block export until fixed — or until the user
+  explicitly checks "export despite errors". They include text or holes outside
+  the plate, characters missing from the font, dots, cells or lines too close to
+  tell apart, 8-dot cells, non-braille characters, missing/mismatched lines and
+  failed translation.
 - Lowercase conversion for braille (avoids capital indicators), cell count and
   width per line, UI in English and Swedish.
 
@@ -51,6 +57,12 @@ python3 -m http.server 8641 --directory .
 Then open <http://localhost:8641>. HTTP is required (not `file://`) because
 table files are fetched at startup.
 
+Run the tests with Node 22 or later, no packages needed:
+
+```bash
+node --test
+```
+
 ## Files
 
 | Path | What |
@@ -60,9 +72,14 @@ table files are fetched at startup.
 | `vendor/liblouis/` | liblouis 3.38.0 compiled to WebAssembly by us + all tables + LGPL license files |
 | `vendor/opentype/` | opentype.js 1.3.4 (MIT) for text outlines |
 | `vendor/fonts/` | Atkinson Hyperlegible Regular + Bold (OFL) |
+| `tests/` | fixed translations, exact measurements and the export gate, run against the real app |
 
 ## Known limitations
 
+- No pictograms or arrows, and one sign at a time (no list import).
+- The DXF has been opened in Adobe Illustrator (four layers, exact size) but not
+  yet in a CAM program. Illustrator scales DXF files to the artboard by default:
+  choose *Original Size* in the import dialog. The SVG opens in exact size.
 - Dot height is standardized (SS-ISO 17049: 0.3–0.7 mm; ADA 703.3:
   0.64–0.94 mm) but is a Z dimension that 2D files cannot express — the shop
   achieves it via drill/milling depth and verifies by measurement. The app
@@ -82,11 +99,9 @@ ISO 21542). US dimensions per
 
 ## About
 
-TactileFab is developed and used in production by
-[Lindströms Skylt](https://www.skyltar.org/), a Swedish sign manufacturer that
-makes [tactile signs](https://www.skyltar.org/taktila-skyltar/) in Linköping.
-The tool exists because we needed it ourselves — every feature maps to a real
-production step in a real sign shop.
+TactileFab is developed by [Lindströms Skylt](https://www.skyltar.org/), a
+Swedish sign manufacturer that makes
+[tactile signs](https://www.skyltar.org/taktila-skyltar/) in Linköping.
 
 ## License
 

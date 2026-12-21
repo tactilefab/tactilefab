@@ -21,18 +21,23 @@ provskyltar) återstår. Betrakta inte utdata som standardcertifierad före det.
   (kontrakterad — det ADA kräver), UEB grade 1, eller **klistra in färdig
   punktskrift** från er egen verifierade översättning (alla språk).
 - **Måttstandarder som förval:** Svensk (MTM / SS-ISO 17049) och ADA 703.3, med
-  källhänvisade intervall och varningar utanför vald standard.
+  källhänvisade intervall och varningar utanför vald standard. Svenskt gränssnitt
+  startar med svensk punktskrift och svenska mått, engelskt med UEB grade 2 och ADA.
 - **Taktil text som vektorkonturer** med exakt versalhöjd (ur typsnittets
   metrik), satt i Atkinson Hyperlegible (Braille Institute of America, OFL).
 - **Skyltstorlek som beställningen:** auto eller fast mått (t.ex. 100 × 50 mm) —
   ryms inte innehållet blockeras exporten med besked om vad som krävs.
-  Hörnradie och monteringshål ingår i båda filformaten.
-- **Export:** mm-äkta SVG och minimal DXF R12 (lager BRAILLE, PLATE, MOUNT samt
-  TEXT med den taktila texten som slutna polylinjer).
-- **Teckenmellanrum med ADA-kontroll:** justerbart tillägg; i ADA-läge
-  kontrolleras minsta lucka mellan tecken mot 3,2 mm-kravet i 703.2.7.
+  Prickar och ringar (Å, Ä, Ö) och det som sticker ner (komma, parentes) mäts på
+  de verkliga konturerna och får egen plats. Hörnradie och monteringshål ingår i
+  båda filformaten.
+- **Export:** mm-äkta SVG och minimal DXF R12 i millimeter (lager BRAILLE, PLATE,
+  MOUNT samt TEXT med den taktila texten som slutna polylinjer).
+- **ADA-kontroll av relieftexten:** luckan mellan tecken (703.2.7), stapelbredden
+  (703.2.6) och kontrakterad punktskrift (703.3) ger varning när de avviker.
 - **Exportspärr:** kända fel blockerar export tills de åtgärdas, eller tills
-  användaren uttryckligen bockar i "exportera trots fel".
+  användaren uttryckligen bockar i "exportera trots fel". Dit hör text eller hål
+  utanför skylten, tecken som saknas i typsnittet, punkter, celler eller rader som
+  går ihop samt fel i punktskriften.
 - Gränssnitt på svenska och engelska.
 
 ## Köra
@@ -44,8 +49,18 @@ python3 -m http.server 8641 --directory .
 Öppna sedan <http://localhost:8641>. Kräver HTTP (inte `file://`) eftersom
 tabellfilerna hämtas vid start.
 
+Testerna körs med Node 22 eller senare, inga paket behövs:
+
+```bash
+node --test
+```
+
 ## Kända begränsningar
 
+- Inga symboler eller pilar, och en skylt i taget (ingen lista).
+- DXF:en är öppnad i Adobe Illustrator (fyra lager, exakt storlek) men inte i något
+  CAM-program än. Illustrator skalar DXF-filer till ritbordet som standard: välj
+  *Original Size* i importrutan. SVG:n öppnas i exakt storlek.
 - Punkthöjden är standardiserad (SS-ISO 17049: 0,3–0,7 mm; ADA: 0,64–0,94 mm)
   men är ett Z-mått som 2D-filer inte kan uttrycka — verkstaden uppnår den via
   borr-/fräsdjup och verifierar med mätning.
@@ -55,11 +70,8 @@ tabellfilerna hämtas vid start.
 
 ## Om
 
-TactileFab utvecklas och används i produktion av
-[Lindströms Skylt](https://www.skyltar.org/), som tillverkar
-[taktila skyltar](https://www.skyltar.org/taktila-skyltar/) i Linköping.
-Verktyget finns för att vi själva behövde det — varje funktion motsvarar ett
-verkligt produktionssteg i en verklig skyltverkstad.
+TactileFab utvecklas av [Lindströms Skylt](https://www.skyltar.org/), som
+tillverkar [taktila skyltar](https://www.skyltar.org/taktila-skyltar/) i Linköping.
 
 ## Licens
 
