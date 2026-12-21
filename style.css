@@ -15,8 +15,8 @@ header h1 { margin: 0 0 .25rem; font-size: 1.35rem; }
 .tagline { margin: 0 0 .3rem; font-size: 1.05rem; color: #333; max-width: 62ch; }
 #status { margin: 0 0 1rem; color: #666; font-size: .85rem; }
 
-main { display: grid; grid-template-columns: 340px 1fr; gap: 1.5rem; align-items: start; }
-@media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+main { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } }
 
 .controls { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 1rem; }
 .controls label { display: block; margin: .6rem 0 .2rem; font-weight: 600; font-size: .85rem; }
@@ -36,6 +36,9 @@ main { display: grid; grid-template-columns: 340px 1fr; gap: 1.5rem; align-items
 }
 .stdnote { font-size: .75rem; color: #777; margin: .5rem 0 0; }
 .braillein { font-size: 1.2rem; line-height: 1.4; }
+#listtext { font: 13px/1.5 ui-monospace, Menlo, monospace; }
+.arrows { display: flex; gap: .3rem; margin: .4rem 0; }
+.arrows button { flex: 1; padding: .25rem 0; font-size: 1rem; border: 1px solid #ccc; border-radius: 5px; background: #f3f3f3; cursor: pointer; }
 .sizepair { display: flex; gap: .4rem; }
 .sizepair input { width: 50%; }
 .overriderow { margin-top: .8rem; padding: .5rem .6rem; background: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; color: #b91c1c; font-size: .85rem; }
@@ -50,13 +53,20 @@ main { display: grid; grid-template-columns: 340px 1fr; gap: 1.5rem; align-items
 #preview { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 1.5rem; text-align: center; }
 #preview svg { max-width: 100%; height: auto; box-shadow: 0 2px 12px rgba(0,0,0,.12); }
 
-#readback { margin-top: 1rem; background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 1rem; font-size: .85rem; }
+#readback { margin-top: 1rem; background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 1rem; font-size: .85rem; overflow-x: auto; }
 #readback table { border-collapse: collapse; width: 100%; }
 #readback td, #readback th { text-align: left; padding: .3rem .6rem .3rem 0; border-bottom: 1px solid #eee; vertical-align: top; }
 #readback .braille { font-size: 1.3rem; line-height: 1.2; }
 #readback .warn { color: #b45309; }
 #readback .err { color: #b91c1c; }
 #readback .dim { color: #666; }
+#readback tr.selected td { background: #eef3ff; }
+.rowbtn { padding: 0; font: inherit; color: #1d4ed8; background: none; border: 0; text-align: left; cursor: pointer; }
+.selected .rowbtn { font-weight: 600; }
+
+#sheets figure { margin: 1rem 0 0; padding: 1rem; background: #fff; border: 1px solid #ddd; border-radius: 8px; }
+#sheets figcaption { margin-bottom: .6rem; font-size: .85rem; font-weight: 600; }
+#sheets svg { display: block; width: 100%; height: auto; background: #dcdcd8; }
 
 .note { font-size: .78rem; color: #777; max-width: 60ch; }
 .note a { color: inherit; }

@@ -23,6 +23,17 @@ provskyltar) återstår. Betrakta inte utdata som standardcertifierad före det.
 - **Måttstandarder som förval:** Svensk (MTM / SS-ISO 17049) och ADA 703.3, med
   källhänvisade intervall och varningar utanför vald standard. Svenskt gränssnitt
   startar med svensk punktskrift och svenska mått, engelskt med UEB grade 2 och ADA.
+- **En hel lista på en gång:** klistra in rader från Excel eller skriv
+  `text; symbol; antal` med en skylt per rad (`Omkläd / Dam; dam; 2`). Varje rad
+  kontrolleras, alla exemplar läggs ut på ark i din storlek och en ZIP innehåller
+  arken och varje skylt för sig, som SVG och DXF.
+- **Symboler:** dam, herr, dam och herr, rullstol, toalett, skötrum, omklädning,
+  dusch, hiss, trappa upp och ner, ledstång, vilrum och städ. Ovanför texten eller
+  till vänster om den. I ADA-läge kontrolleras fältet på 150 mm och att texten står
+  under (703.6).
+- **Pilar** i åtta riktningar, skrivna i texten eller med en knapp. De följer
+  bokstävernas höjd och tjocklek. Svensk punktskrift har bara tecken för ← och →
+  och verktyget säger till om de andra.
 - **Taktil text som vektorkonturer** med exakt versalhöjd (ur typsnittets
   metrik), satt i Atkinson Hyperlegible (Braille Institute of America, OFL).
 - **Skyltstorlek som beställningen:** auto eller fast mått (t.ex. 100 × 50 mm) —
@@ -31,7 +42,8 @@ provskyltar) återstår. Betrakta inte utdata som standardcertifierad före det.
   de verkliga konturerna och får egen plats. Hörnradie och monteringshål ingår i
   båda filformaten.
 - **Export:** mm-äkta SVG och minimal DXF R12 i millimeter (lager BRAILLE, PLATE,
-  MOUNT samt TEXT med den taktila texten som slutna polylinjer).
+  MOUNT samt TEXT med text och pilar och SYMBOL med symbolen, som slutna
+  polylinjer).
 - **ADA-kontroll av relieftexten:** luckan mellan tecken (703.2.7), stapelbredden
   (703.2.6) och kontrakterad punktskrift (703.3) ger varning när de avviker.
 - **Exportspärr:** kända fel blockerar export tills de åtgärdas, eller tills
@@ -57,16 +69,19 @@ node --test
 
 ## Kända begränsningar
 
-- Inga symboler eller pilar, och en skylt i taget (ingen lista).
-- DXF:en är öppnad i Adobe Illustrator (fyra lager, exakt storlek) men inte i något
+- Alla skyltar i en lista får samma mått. Gör en lista per skyltstorlek.
+- Skyltarna läggs i rader på arket och vrids aldrig. Det är inget nestningsprogram.
+- Symbolerna är till för ögat. MTM avråder från detaljerade piktogram för taktil
+  läsning, därför ligger de på ett eget lager. Delarna ligger cirka 3 % av
+  symbolens höjd ifrån varandra, 1,8 mm vid 60 mm.
+- DXF:en är öppnad i Adobe Illustrator (alla lager, exakt storlek) men inte i något
   CAM-program än. Illustrator skalar DXF-filer till ritbordet som standard: välj
   *Original Size* i importrutan. SVG:n öppnas i exakt storlek.
 - Punkthöjden är standardiserad (SS-ISO 17049: 0,3–0,7 mm; ADA: 0,64–0,94 mm)
   men är ett Z-mått som 2D-filer inte kan uttrycka — verkstaden uppnår den via
   borr-/fräsdjup och verifierar med mätning.
-- ADA-kontrollen av teckenmellanrum är approximativ: den mäter horisontella
-  luckor via teckenboxar (kerning ignoreras) och kan övervarna för diagonala
-  teckenpar.
+- ADA-kontrollen av teckenmellanrum mäter den vågräta luckan mellan bokstäver och
+  kan varna i onödan för sneda teckenpar.
 
 ## Om
 

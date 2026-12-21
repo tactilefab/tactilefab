@@ -24,6 +24,17 @@ is still ahead. Don't treat output as standards-certified until then.
   ADA 703.3, with sourced ranges and warnings when a value falls outside the
   selected standard. The English UI starts with UEB grade 2 and ADA, the Swedish
   UI with Swedish braille and Swedish measurements.
+- **A list of signs in one go:** paste rows from Excel, or type
+  `text; symbol; copies` with one sign per row (`Changing / Women; women; 2`).
+  Every row is checked, all copies are laid out on sheets of your size, and one
+  ZIP holds the sheets plus each sign on its own, as SVG and DXF.
+- **Symbols:** women, men, both, wheelchair, toilet, baby care, changing room,
+  shower, elevator, stairs up and down, handrail, resting room and cleaning. Placed
+  above the text or to the left of it. In ADA mode the 150 mm field and the text
+  below it (703.6) are checked.
+- **Arrows** in eight directions, typed in the text or added with a button. They
+  follow the cap height and stroke of the letters. Braille has all eight in
+  English but only ← and → in Swedish, and the tool says so.
 - **Tactile text as vector outlines** at exact cap height (measured from font
   metrics, not approximated), set in Atkinson Hyperlegible (Braille Institute
   of America, OFL) in regular or bold.
@@ -35,8 +46,8 @@ is still ahead. Don't treat output as standards-certified until then.
   in both formats.
 - **Export:** millimeter-true SVG (whole sign incl. text outlines) and minimal
   DXF R12 in millimeters (layer BRAILLE = drill circles, PLATE = contour incl.
-  corner arcs, MOUNT = mounting holes, TEXT = tactile text outlines as closed
-  polylines).
+  corner arcs, MOUNT = mounting holes, TEXT = tactile text and arrows, SYMBOL =
+  symbol, both as closed polylines).
 - **ADA checks on the raised text:** the gap between adjacent characters
   (703.2.7), the stroke width (703.2.6) and contracted braille (703.3) give a
   warning when they deviate.
@@ -67,7 +78,10 @@ node --test
 
 | Path | What |
 |---|---|
-| `index.html`, `app.js`, `i18n.js`, `style.css` | the app, no build step |
+| `index.html`, `app.js`, `i18n.js`, `style.css` | the page, no build step |
+| `sign.js` | one sign: checks, geometry, SVG and DXF |
+| `list.js` | many signs: reading the rows, sheets, ZIP |
+| `symbols.js` | the symbols as outlines, written by `tools/build-symbols.js` (needs Inkscape, only to change a drawing) |
 | `ll.js` | minimal wrapper around the liblouis C API (replaces the GPL easy-api) |
 | `vendor/liblouis/` | liblouis 3.38.0 compiled to WebAssembly by us + all tables + LGPL license files |
 | `vendor/opentype/` | opentype.js 1.3.4 (MIT) for text outlines |
@@ -76,17 +90,21 @@ node --test
 
 ## Known limitations
 
-- No pictograms or arrows, and one sign at a time (no list import).
-- The DXF has been opened in Adobe Illustrator (four layers, exact size) but not
+- All signs in a list share the same measurements; make one list per plate size.
+- Signs are placed in rows on the sheet and never turned, so it is not a nesting
+  program.
+- Symbols are meant for the eye. MTM advises against detailed pictograms for
+  reading by touch, which is why they have a layer of their own. Separate
+  parts are about 3% of the symbol height apart, 1.8 mm at 60 mm.
+- The DXF has been opened in Adobe Illustrator (every layer, exact size) but not
   yet in a CAM program. Illustrator scales DXF files to the artboard by default:
   choose *Original Size* in the import dialog. The SVG opens in exact size.
 - Dot height is standardized (SS-ISO 17049: 0.3–0.7 mm; ADA 703.3:
   0.64–0.94 mm) but is a Z dimension that 2D files cannot express — the shop
   achieves it via drill/milling depth and verifies by measurement. The app
   shows the standard's values in the note under the geometry fields.
-- The ADA character-spacing check is an approximation: it measures horizontal
-  ink gaps via glyph bounding boxes (kerning ignored), which can over-warn for
-  diagonal letter pairs.
+- The ADA character-spacing check measures the horizontal gap between letters,
+  which can over-warn for diagonal letter pairs.
 
 ## Standards sources
 

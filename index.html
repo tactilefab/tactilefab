@@ -28,8 +28,40 @@
 
 <main>
   <section class="controls">
-    <label for="signtext"><span data-i18n="signtextLabel"></span></label>
-    <textarea id="signtext" rows="3">Reception</textarea>
+    <label for="mode"><span data-i18n="modeLabel"></span></label>
+    <select id="mode">
+      <option value="single" selected data-i18n="modeSingle"></option>
+      <option value="list" data-i18n="modeList"></option>
+    </select>
+
+    <div id="singlewrap">
+      <label for="signtext"><span data-i18n="signtextLabel"></span></label>
+      <textarea id="signtext" rows="3">Reception</textarea>
+    </div>
+
+    <div id="listwrap" style="display:none">
+      <label for="listtext"><span data-i18n="listtextLabel"></span></label>
+      <textarea id="listtext" rows="9" wrap="off"></textarea>
+      <p class="stdnote" id="listhelp"></p>
+    </div>
+
+    <div id="arrows" class="arrows"></div>
+    <label class="check" id="arrowwrap" style="display:none"><input type="checkbox" id="arrowbraille" checked>
+      <span data-i18n="arrowbrailleLabel"></span></label>
+
+    <label for="symbol"><span id="symbollabel"></span></label>
+    <select id="symbol"></select>
+    <div class="grid" id="symbolwrap" style="display:none">
+      <label><span data-i18n="symbolHLabel"></span> <span class="range" id="r-symbolH"></span>
+        <input type="number" id="symbolH" step="1" value="60"></label>
+      <label><span data-i18n="symbolGapLabel"></span> <span class="range" id="r-symbolGap"></span>
+        <input type="number" id="symbolGap" step="0.5" value="10"></label>
+      <label><span data-i18n="symbolPosLabel"></span>
+        <select id="symbolPos">
+          <option value="above" selected data-i18n="symbolAbove"></option>
+          <option value="left" data-i18n="symbolLeft"></option>
+        </select></label>
+    </div>
 
     <label for="table"><span data-i18n="tableLabel"></span></label>
     <select id="table">
@@ -79,6 +111,19 @@
         <input type="number" id="holeEdge" step="0.5" value="6"></label>
     </div>
 
+    <div id="sheetwrap" style="display:none">
+      <h2 data-i18n="sheetHeader"></h2>
+      <div class="grid">
+        <label><span data-i18n="sheetWHLabel"></span>
+          <span class="sizepair">
+            <input type="number" id="sheetW" step="1" value="1220">
+            <input type="number" id="sheetH" step="1" value="610">
+          </span></label>
+        <label><span data-i18n="sheetGapLabel"></span>
+          <input type="number" id="sheetGap" step="1" value="10"></label>
+      </div>
+    </div>
+
     <h2 data-i18n="geoHeader"></h2>
     <label for="standard"><span data-i18n="standardLabel"></span></label>
     <select id="standard">
@@ -122,12 +167,14 @@
     <div class="buttons">
       <button id="dlsvg" type="button" disabled data-i18n="dlSvg"></button>
       <button id="dldxf" type="button" disabled data-i18n="dlDxf"></button>
+      <button id="dlzip" type="button" disabled data-i18n="dlZip" style="display:none"></button>
     </div>
   </section>
 
   <section class="output">
     <div id="preview"></div>
     <div id="readback"></div>
+    <div id="sheets"></div>
     <p class="note" id="note"></p>
   </section>
 </main>
@@ -135,7 +182,10 @@
 <script src="vendor/liblouis/liblouis.js"></script>
 <script src="vendor/opentype/opentype.min.js"></script>
 <script src="i18n.js"></script>
+<script src="symbols.js"></script>
 <script src="ll.js"></script>
+<script src="sign.js"></script>
+<script src="list.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
