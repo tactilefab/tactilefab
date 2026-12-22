@@ -32,8 +32,8 @@ provskyltar) återstår. Betrakta inte utdata som standardcertifierad före det.
   ovanför texten, vänsterställt eller till vänster om texten. I ADA-läge
   kontrolleras fältet på 150 mm och att texten står under (703.6).
 - **Pilar** i åtta riktningar, skrivna i texten eller med en knapp. De följer
-  bokstävernas höjd och tjocklek. Svensk punktskrift har bara tecken för ← och →
-  och verktyget säger till om de andra.
+  bokstävernas höjd och tjocklek. Den svenska punktskriftstabellen har bara tecken
+  för ← och →, och verktyget säger till om de andra.
 - **Taktil text som vektorkonturer** med exakt versalhöjd (ur typsnittets
   metrik), satt i Atkinson Hyperlegible (Braille Institute of America, OFL).
 - **Skyltstorlek som beställningen:** auto eller fast mått (t.ex. 100 × 50 mm) —

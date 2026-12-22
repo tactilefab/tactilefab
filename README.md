@@ -33,8 +33,8 @@ is still ahead. Don't treat output as standards-certified until then.
   Centered above the text, left-aligned or to the left of the text. In ADA mode the
   150 mm field and the text below it (703.6) are checked.
 - **Arrows** in eight directions, typed in the text or added with a button. They
-  follow the cap height and stroke of the letters. Braille has all eight in
-  English but only ← and → in Swedish, and the tool says so.
+  follow the cap height and stroke of the letters. The English braille tables have
+  all eight, the Swedish one only ← and →, and the tool says so.
 - **Tactile text as vector outlines** at exact cap height (measured from font
   metrics, not approximated), set in Atkinson Hyperlegible (Braille Institute
   of America, OFL) in regular or bold.
