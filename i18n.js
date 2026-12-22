@@ -71,7 +71,7 @@ const STRINGS = {
     gapLabel: "Avstånd text → punktskrift",
     padLabel: "Marginal (plattkant)",
     alignLabel: "Justering",
-    alignLeft: "Vänster",
+    alignLeft: "Vänsterställd",
     alignCenter: "Centrerad",
     overrideLabel: "Exportera trots fel (jag tar ansvar för resultatet)",
     dlSvg: "Ladda ner SVG",

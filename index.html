@@ -51,16 +51,23 @@
 
     <label for="symbol"><span id="symbollabel"></span></label>
     <select id="symbol"></select>
+    <div class="grid">
+      <label><span data-i18n="alignLabel"></span>
+        <select id="align">
+          <option value="left" selected data-i18n="alignLeft"></option>
+          <option value="center" data-i18n="alignCenter"></option>
+        </select></label>
+      <label id="symbolposwrap" style="display:none"><span data-i18n="symbolPosLabel"></span>
+        <select id="symbolPos">
+          <option value="above" selected data-i18n="symbolAbove"></option>
+          <option value="left" data-i18n="symbolLeft"></option>
+        </select></label>
+    </div>
     <div class="grid" id="symbolwrap" style="display:none">
       <label><span data-i18n="symbolHLabel"></span> <span class="range" id="r-symbolH"></span>
         <input type="number" id="symbolH" step="1" value="60"></label>
       <label><span data-i18n="symbolGapLabel"></span> <span class="range" id="r-symbolGap"></span>
         <input type="number" id="symbolGap" step="0.5" value="10"></label>
-      <label><span data-i18n="symbolPosLabel"></span>
-        <select id="symbolPos">
-          <option value="above" selected data-i18n="symbolAbove"></option>
-          <option value="left" data-i18n="symbolLeft"></option>
-        </select></label>
     </div>
 
     <label for="table"><span data-i18n="tableLabel"></span></label>
@@ -151,11 +158,6 @@
         <input type="number" id="gap" step="0.5" value="10"></label>
       <label><span data-i18n="padLabel"></span>
         <input type="number" id="pad" step="0.5" value="10"></label>
-      <label><span data-i18n="alignLabel"></span>
-        <select id="align">
-          <option value="left" selected data-i18n="alignLeft"></option>
-          <option value="center" data-i18n="alignCenter"></option>
-        </select></label>
     </div>
     <p class="stdnote" id="stdnote"></p>
 

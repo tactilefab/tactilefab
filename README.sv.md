@@ -28,9 +28,9 @@ provskyltar) återstår. Betrakta inte utdata som standardcertifierad före det.
   kontrolleras, alla exemplar läggs ut på ark i din storlek och en ZIP innehåller
   arken och varje skylt för sig, som SVG och DXF.
 - **Symboler:** dam, herr, dam och herr, rullstol, toalett, skötrum, omklädning,
-  dusch, hiss, trappa upp och ner, ledstång, vilrum och städ. Ovanför texten eller
-  till vänster om den. I ADA-läge kontrolleras fältet på 150 mm och att texten står
-  under (703.6).
+  dusch, hiss, trappa upp och ner, ledstång, vilrum och städ. Mitt på skylten
+  ovanför texten, vänsterställt eller till vänster om texten. I ADA-läge
+  kontrolleras fältet på 150 mm och att texten står under (703.6).
 - **Pilar** i åtta riktningar, skrivna i texten eller med en knapp. De följer
   bokstävernas höjd och tjocklek. Svensk punktskrift har bara tecken för ← och →
   och verktyget säger till om de andra.

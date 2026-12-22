@@ -128,8 +128,8 @@ function renderSingle(p) {
   current.blocked = gate(current);
 }
 
-function renderList(p) {
-  const items = parseList($("listtext").value, $("symbol").value).map((row) => {
+function renderList(p, rows) {
+  const items = rows.map((row) => {
     const sign = buildSign(p, row.content);
     sign.errors.push(...row.errors);
     return { ...row, sign };
@@ -160,19 +160,28 @@ function renderList(p) {
   if (!sheets.length) { current.blocked = true; $("dlzip").disabled = true; }
 }
 
+// A symbol above the text starts in the middle of the sign, everything else from
+// the left, until the user has chosen
+let alignTouched = false;
+function applyAlignDefault(hasSymbol) {
+  if (!alignTouched) $("align").value = hasSymbol && $("symbolPos").value === "above" ? "center" : "left";
+}
+
 function render() {
-  const p = readParams(), list = isList();
+  const list = isList(), rows = list ? parseList($("listtext").value, $("symbol").value) : [];
+  applyAlignDefault(list ? rows.some(({ content }) => content.symbol) : $("symbol").value !== "");
+  const p = readParams();
   const text = $(list ? "listtext" : "signtext").value;
   for (const id of ["singlewrap", "dlsvg", "dldxf"]) show(id, !list);
   for (const id of ["listwrap", "sheetwrap", "dlzip"]) show(id, list);
   show("brlwrap", !list && p.tableKey === "paste");
   show("platewrap", p.sizemode === "fixed");
   show("arrowwrap", p.tableKey !== "paste" && /[←→↑↓↖↗↘↙]/.test(cleanText(text)));
-  show("symbolwrap", list || $("symbol").value !== "");
+  for (const id of ["symbolwrap", "symbolposwrap"]) show(id, list || $("symbol").value !== "");
   $("symbollabel").textContent = t(list ? "symbolLabelList" : "symbolLabel");
   $("listhelp").textContent = t("listHelp", Object.values(t("symbolNames")).map((s) => s.toLowerCase()).join(", ")) +
     (p.tableKey === "paste" ? " " + t("listHelpBraille") : "");
-  if (list) renderList(p); else renderSingle(p);
+  if (list) renderList(p, rows); else renderSingle(p);
 }
 
 /* ---------- Saving files ---------- */
@@ -268,6 +277,7 @@ async function init() {
     $(id).addEventListener("input", () => { profileTouched = true; });
   }
   $("listtext").addEventListener("input", () => { listTouched = true; });
+  $("align").addEventListener("input", () => { alignTouched = true; });
   $("standard").addEventListener("input", updateHints);
   for (const id of FIELDS) $(id).addEventListener("input", rerender);
   for (const id of ["signtext", "listtext"]) $(id).addEventListener("focus", () => { caretKnown = true; });

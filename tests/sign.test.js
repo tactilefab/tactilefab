@@ -269,7 +269,7 @@ test("arrows from other programs are understood", async () => {
 
 /* ---------- Symbols ---------- */
 
-test("every symbol is a clean outline inside its box", async () => {
+test("every symbol is a clean outline that fills the width of its box", async () => {
   const app = await createApp();
   const area = (c) => Math.abs(c.reduce((sum, [x, y], i) => {
     const [x2, y2] = c[(i + 1) % c.length];
@@ -284,8 +284,8 @@ test("every symbol is a clean outline inside its box", async () => {
   for (const [key, { w, d }] of Object.entries(app.run("SYMBOLS"))) {
     const contours = app.run("flattenPath")(app.run("parsePath")(d));
     const b = bounds(contours);
-    assert.ok(b.left >= -0.01 && b.right <= w + 0.01 && b.top >= -0.01 && b.bottom <= 100.01, `${key}: ${JSON.stringify(b)}`);
-    assert.ok(b.right - b.left > w * 0.8, `${key} is much narrower than its box`);
+    assert.ok(b.top >= -0.01 && b.bottom <= 100.01, `${key}: ${JSON.stringify(b)}`);
+    assert.ok(Math.abs(b.left) < 0.02 && Math.abs(b.right - w) < 0.02, `${key}: ${JSON.stringify(b)}, box ${w}`);
     for (const c of contours) assert.ok(area(c) > 5, `${key} has a stray fragment of ${area(c)}`);
     contours.forEach((a, i) => contours.slice(i + 1).forEach((b) => {
       const gap = Math.min(distance(a, b), distance(b, a));
@@ -305,6 +305,32 @@ test("symbols keep their distance and get their own layer", async () => {
     assert.ok(textOf(left).left - symbolOf(left).right >= 12 - 0.01, `${symbol} left`);
     assert.ok(Math.min(...left.dots.map((d) => d.x)) > symbolOf(left).right, `${symbol} beside the braille`);
   }
+});
+
+test("a symbol above the text starts in the middle, until the user has chosen", async () => {
+  const app = await createApp();
+  const middle = ({ left, right }) => (left + right) / 2;
+  const align = (values) => app.set(values).p.align;
+  assert.equal(align({ signtext: "HIH", sizemode: "fixed", plateW: 150, plateH: 150, capHeight: 15, symbolH: 50 }), "left");
+
+  const close = (a, b, msg) => assert.ok(Math.abs(a - b) < 0.02, `${msg}: ${a}, expected ${b}`);
+  const symbols = app.run("Object.keys(SYMBOLS)");
+  for (const symbol of symbols) {
+    const sign = app.set({ symbol });
+    OPEN(app, sign, symbol);
+    assert.equal(app.get("align"), "center"); // the field shows what the sign does
+    close(middle(symbolOf(sign)), 75, symbol);
+    near(middle(textOf(sign)), 75, "text");
+  }
+
+  assert.equal(align({ symbolPos: "left" }), "left");
+  assert.equal(align({ symbolPos: "above" }), "center");
+  assert.equal(align({ symbol: "" }), "left");
+
+  app.set({ align: "left" });
+  for (const symbol of symbols) close(symbolOf(app.set({ symbol })).left, 10, `${symbol} from the left`);
+  app.set({ align: "center" });
+  assert.equal(align({ symbol: "" }), "center");
 });
 
 test("signs in a series line up, with and without accents and descenders", async () => {

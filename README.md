@@ -29,9 +29,9 @@ is still ahead. Don't treat output as standards-certified until then.
   Every row is checked, all copies are laid out on sheets of your size, and one
   ZIP holds the sheets plus each sign on its own, as SVG and DXF.
 - **Symbols:** women, men, both, wheelchair, toilet, baby care, changing room,
-  shower, elevator, stairs up and down, handrail, resting room and cleaning. Placed
-  above the text or to the left of it. In ADA mode the 150 mm field and the text
-  below it (703.6) are checked.
+  shower, elevator, stairs up and down, handrail, resting room and cleaning.
+  Centered above the text, left-aligned or to the left of the text. In ADA mode the
+  150 mm field and the text below it (703.6) are checked.
 - **Arrows** in eight directions, typed in the text or added with a button. They
   follow the cap height and stroke of the letters. Braille has all eight in
   English but only ← and → in Swedish, and the tool says so.

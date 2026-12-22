@@ -31,6 +31,15 @@ test("a symbol for all rows, unless the row says otherwise", async () => {
   assert.deepEqual(rows, ["man", "lift", ""]);
 });
 
+test("all signs in a list are centered when any of them has a symbol", async () => {
+  const app = await createApp();
+  const aligns = (listtext) => app.setList({ listtext }).items.map(({ sign }) => sign.p.align).join();
+  assert.equal(aligns("Kontor\nExpedition"), "left,left");
+  assert.equal(aligns("Kontor\nWC; dam"), "center,center");
+  app.fill({ align: "left" });
+  assert.equal(aligns("Kontor\nWC; herr"), "left,left");
+});
+
 test("every symbol can be written with its name in both languages", async () => {
   const app = await createApp();
   for (const lang of ["sv", "en"]) {
