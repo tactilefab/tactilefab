@@ -85,8 +85,8 @@ node --test
 
 ## Om
 
-TactileFab utvecklas av [Lindströms Skylt](https://www.skyltar.org/), som
-tillverkar [taktila skyltar](https://www.skyltar.org/taktila-skyltar/) i Linköping.
+TactileFab utvecklas av [Lindströms Skylt](https://skyltar.com/), som
+tillverkar [taktila skyltar](https://skyltar.com/taktila-skyltar/) i Linköping.
 
 ## Licens
 

@@ -152,8 +152,8 @@ const STRINGS = {
       <a href="vendor/liblouis/COPYING.LESSER" target="_blank" rel="noopener">licens</a> och
       <a href="third_party_sources/liblouis-3.38.0.tar.gz" rel="noopener">fullständig källkod</a>.<br>
       TactileFab utvecklas av
-      <a href="https://www.skyltar.org/" target="_blank" rel="noopener">Lindströms Skylt</a>,
-      som tillverkar <a href="https://www.skyltar.org/taktila-skyltar/" target="_blank" rel="noopener">taktila skyltar</a>
+      <a href="https://skyltar.com/" target="_blank" rel="noopener">Lindströms Skylt</a>,
+      som tillverkar <a href="https://skyltar.com/taktila-skyltar/" target="_blank" rel="noopener">taktila skyltar</a>
       i Linköping. Öppen källkod (MIT) — kod och felrapporter på
       <a href="https://github.com/tactilefab/tactilefab" target="_blank" rel="noopener">GitHub</a>.`,
   },
@@ -301,8 +301,8 @@ const STRINGS = {
       <a href="vendor/liblouis/COPYING.LESSER" target="_blank" rel="noopener">license</a> and
       <a href="third_party_sources/liblouis-3.38.0.tar.gz" rel="noopener">corresponding source</a>.<br>
       TactileFab is developed by
-      <a href="https://www.skyltar.org/" target="_blank" rel="noopener">Lindströms Skylt</a>,
-      a Swedish manufacturer of <a href="https://www.skyltar.org/taktila-skyltar/" target="_blank" rel="noopener">tactile signs</a>.
+      <a href="https://skyltar.com/" target="_blank" rel="noopener">Lindströms Skylt</a>,
+      a Swedish manufacturer of <a href="https://skyltar.com/taktila-skyltar/" target="_blank" rel="noopener">tactile signs</a>.
       Open source (MIT) — code and issue tracker on
       <a href="https://github.com/tactilefab/tactilefab" target="_blank" rel="noopener">GitHub</a>.`,
   },

@@ -117,9 +117,9 @@ ISO 21542). US dimensions per
 
 ## About
 
-TactileFab is developed by [Lindströms Skylt](https://www.skyltar.org/), a
+TactileFab is developed by [Lindströms Skylt](https://skyltar.com/), a
 Swedish sign manufacturer that makes
-[tactile signs](https://www.skyltar.org/taktila-skyltar/) in Linköping.
+[tactile signs](https://skyltar.com/taktila-skyltar/) in Linköping.
 
 ## License
 
